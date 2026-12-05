@@ -30,6 +30,7 @@ CREATE TABLE IF NOT EXISTS places (
 );
 
 -- 일자별 일정 (장소 + 시간)
+-- 장소가 제거되어도 이미 적어 둔 일정 제목과 시간은 남긴다. 다른 여행의 장소를 쓰지 않는 검사는 서비스가 맡는다.
 CREATE TABLE IF NOT EXISTS activities (
     id             INTEGER PRIMARY KEY AUTOINCREMENT,
     trip_id        INTEGER NOT NULL REFERENCES trips(id) ON DELETE CASCADE,
