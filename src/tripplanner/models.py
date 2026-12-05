@@ -34,6 +34,7 @@ class BudgetStatus:
     spent: int
 
     @property
+    # 남은 금액의 부호를 보존한다. 음수면 초과액의 크기까지 알 수 있고, 예산이 정확히 소진되어 0인 상태와도 구분된다.
     def remaining(self) -> int:
         """남은 예산 (budget - spent). 음수면 초과."""
         return self.budget - self.spent

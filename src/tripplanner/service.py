@@ -156,6 +156,7 @@ class TripService:
             # 이동시간과 무관하게 시간 자체가 겹침
             return (f"'{a['title']}'({fmt_minutes(a['start'])}-{fmt_minutes(a['end'])}) 와 "
                     f"'{b['title']}'({fmt_minutes(b['start'])}-{fmt_minutes(b['end'])}) 시간이 겹칩니다.")
+        # 이동 시간은 출발 일정이 아니라 도착하는 일정의 속성이다. 부등호가 >라서 종료 시각에 바로 출발해 시작 시각에 정확히 도착할 수 있으면 허용한다.
         if a["end"] + b["travel"] > b["start"]:
             # 시간은 안 겹치지만 이동 시간이 모자란 경우 (이 프로젝트의 핵심 검증)
             need = b["travel"]
@@ -221,6 +222,7 @@ class TripService:
         items = self._day_rows(trip_id, d) + [new]
         # 시작 시각이 같으면 기존 일정이 먼저 오도록 (start, 새 일정 여부) 로 정렬
         items.sort(key=lambda x: (x["start"], x["id"] == 0))
+        # 아직 DB ID가 없는 새 일정에 임시 ID 0을 붙였다. 충돌 전체 중 새 일정이 낀 쌍만 저장 조건으로 써서 기존 쌍 자체는 이 검사에서 제외한다.
         problems = [c.message for c in self._conflicts_of(items) if 0 in (c.first_id, c.second_id)]
         if problems:
             raise ValidationError("일정 충돌: " + " / ".join(problems))
@@ -300,6 +302,7 @@ class TripService:
             (trip_id, code, amount))
         self.conn.commit()
 
+    # 예산과 실제 지출을 별도의 서브쿼리에서 읽으므로 지출 건수가 예산 금액을 늘리지 않는다. 예산을 안 잡은 분류는 이 화면에서 0원으로 간주해 실제 지출이 있으면 경고 대상이 된다.
     def budget_status(self, trip_id: int) -> List[BudgetStatus]:
         """카테고리별 예산 대비 지출 현황을 반환한다.
 
