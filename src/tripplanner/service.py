@@ -26,6 +26,8 @@ def parse_date(value: str) -> date:
         raise ValidationError(f"날짜 형식이 올바르지 않습니다(YYYY-MM-DD): {value}")
 
 
+# 화면에서 받은 시각을 분 단위로 바꾸면 같은 날 일정끼리 비교하기 쉽습니다.
+# 분으로 바꾸는 함수와 날짜·하루의 경계를 처리하는 서비스 로직은 역할이 다릅니다.
 def parse_minutes(value: str) -> int:
     """'HH:MM' 문자열을 하루 0시 기준 분(minute)으로 변환한다.
 
